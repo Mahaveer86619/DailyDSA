@@ -1,0 +1,13 @@
+.env*
+
+# Local SQLite database (seeded via `make seed` / `go run ./cmd/seed`) —
+# generated from notes/DailyDSA/data, never committed.
+/data/*.db
+/data/*.db-*
+
+# Build output
+/dailydsa
+/dailydsa.exe
+/seed
+/seed.exe
+
