@@ -1,9 +1,12 @@
 package views
 
 import (
+	"fmt"
+
 	"github.com/charmbracelet/lipgloss"
 
 	"dailydsa/internal/tui/components"
+	"dailydsa/internal/tui/styles"
 )
 
 // Home is the launch screen: ASCII banner + horizontal mode picker, and
@@ -14,6 +17,11 @@ import (
 type Home struct {
 	Picker   components.ModePicker
 	Statuses map[string]components.Status
+
+	// Language is the current preference (internal/language.Names),
+	// shown as a small footer so it's visible without a separate settings
+	// screen; internal/tui's "L" keybinding cycles and persists it.
+	Language string
 }
 
 func NewHome() Home {
@@ -29,6 +37,8 @@ func (h Home) View(width, height int) string {
 		components.Banner(width),
 		"",
 		h.Picker.Render(width, h.Statuses),
+		"",
+		styles.Hint.Render(fmt.Sprintf("language: %s  ·  L to change", h.Language)),
 	)
 	if width <= 0 || height <= 0 {
 		return content

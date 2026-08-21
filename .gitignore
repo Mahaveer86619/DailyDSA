@@ -5,6 +5,10 @@
 /data/*.db
 /data/*.db-*
 
+# Solve Pane scratch files (internal/app/editor.go) — the user's
+# in-progress code per (problem, language), never committed.
+/data/scratch/
+
 # Build output
 /dailydsa
 /dailydsa.exe
