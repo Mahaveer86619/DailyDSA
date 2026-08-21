@@ -46,3 +46,33 @@ func (a *App) NextProblem(ctx context.Context) (*problem.Problem, error) {
 	}
 	return list[0], nil
 }
+
+// PreparedSession bundles what "start solving" a mode needs: the mode's
+// Policy and the problem the assisted-order selector would serve next.
+// internal/tui prefetches one of these per mode in the background as soon
+// as the program launches, so picking a mode on the Home screen never has
+// to wait on a DB read — see PrepareSession's doc comment.
+type PreparedSession struct {
+	Mode    mode.Policy
+	Problem *problem.Problem
+}
+
+// PrepareSession resolves everything StartSession + NextProblem need for a
+// given mode ahead of time, so the caller can cache the result and use it
+// the instant the user actually picks that mode. Refine Mode's real
+// selection (pull one of the user's own past attempts sitting above "best
+// known" complexity — see mode.Refine's doc comment) isn't wired yet; it
+// falls back to the same assisted-order pick as the other three modes for
+// now, which is honest for the MVP slice (Arena-only, flat problem list, no
+// Skill Map graph yet — DailyDSA.md's "MVP Slice").
+func (a *App) PrepareSession(ctx context.Context, modeName string) (*PreparedSession, error) {
+	policy, ok := mode.Get(modeName)
+	if !ok {
+		policy = mode.Arena() // default to the closest-to-interview-conditions mode
+	}
+	p, err := a.NextProblem(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &PreparedSession{Mode: policy, Problem: p}, nil
+}
